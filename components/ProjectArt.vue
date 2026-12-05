@@ -2,13 +2,22 @@
 // Isometric art for projects without a public screenshot: three layers floating apart in real CSS 3D, which spread
 // further on hover. Each drawing is a schematic of what the project does, with no invented data.
 import type { ProjectArt } from '~/data/content'
+import { tracePath } from '~/utils/eeg'
 
 defineProps<{ kind: ProjectArt }>()
 
 const deadlines = new Set([2, 12, 22])
-// A calm wave with one burst of activity in the middle
-const eegTrace = 'M14 100Q24 90 34 100T54 100L64 100L72 70L80 132L88 80L96 118L104 100Q114 90 124 100T144 100T164 100T184 100'
-const toppings =[[70, 92], [128, 116], [96, 142], [58, 118], [136, 84], [118, 160], [84, 58]]
+const toppings = [[70, 92], [128, 116], [96, 142], [58, 118], [136, 84], [118, 160], [84, 58]]
+
+// NeuroLens: background channels on the board, and one live channel with a burst of activity floating above.
+// Each path is two periods wide and scrolls left by one period, so the recording never stops.
+const eegChannels = [
+  { y: 36, seed: 0.4 },
+  { y: 68, seed: 2.1 },
+  { y: 132, seed: 3.7 },
+  { y: 164, seed: 5.2 },
+].map(({ y, seed }) => tracePath({ baseline: y, seed, amplitude: 4.5 }))
+const eegLive = tracePath({ baseline: 100, seed: 1.3, amplitude: 5, burstAt: 120 })
 </script>
 
 <template>
@@ -97,32 +106,48 @@ const toppings =[[70, 92], [128, 116], [96, 142], [58, 118], [136, 84], [118, 16
         </svg>
       </template>
 
-      <!-- NeuroLens: EEG channels on the grid, one live trace riding above them -->
+      <!-- NeuroLens: a live multi-channel recording, scrolling like a real EEG monitor -->
       <template v-else-if="kind === 'eeg'">
         <svg class="layer mid" viewBox="0 0 200 200">
-          <path d="M14 50Q26 38 38 50T62 50T86 50T110 50T134 50T158 50T182 50" class="route dim" />
-          <path d="M14 150Q26 140 38 150T62 150T86 150T110 150T134 150T158 150T182 150" class="route dim" />
+          <!-- A nested svg clips the scrolling traces to the board -->
+          <svg x="6" y="6" width="188" height="188" viewBox="6 6 188 188">
+            <g class="scroll">
+              <path v-for="(d, i) in eegChannels" :key="i" :d="d" class="trace" />
+            </g>
+          </svg>
         </svg>
         <svg class="layer top" viewBox="0 0 200 200">
-          <path :d="eegTrace" class="route" />
-          <circle r="6" class="mover">
-            <animateMotion dur="5s" repeatCount="indefinite" :path="eegTrace" />
-          </circle>
+          <svg x="6" y="6" width="188" height="188" viewBox="6 6 188 188">
+            <g class="scroll">
+              <path :d="eegLive" class="route live" />
+            </g>
+          </svg>
+          <circle cx="182" cy="18" r="7" class="rec" />
         </svg>
       </template>
 
-      <!-- Job Hunter: three postings, each with a match-score bar; the best match is pinned -->
+      <!-- Job Hunter: three postings with match-score bars; a magnifying glass stands over the best match -->
       <template v-else-if="kind === 'jobs'">
         <svg class="layer mid" viewBox="0 0 200 200">
-          <rect x="16" y="22" width="168" height="44" rx="8" class="tile hot" />
-          <rect x="16" y="78" width="168" height="44" rx="8" class="tile" />
-          <rect x="16" y="134" width="168" height="44" rx="8" class="tile" />
+          <rect x="14" y="20" width="172" height="46" rx="9" class="card-row hot" />
+          <rect x="14" y="78" width="172" height="46" rx="9" class="card-row" />
+          <rect x="14" y="136" width="172" height="46" rx="9" class="card-row" />
         </svg>
         <svg class="layer top" viewBox="0 0 200 200">
-          <path d="M30 44H160" class="route" />
-          <path d="M30 100H112" class="route dim" />
-          <path d="M30 156H76" class="route dim" />
-          <circle cx="172" cy="44" r="7" class="pin" />
+          <circle cx="32" cy="43" r="7" class="pin" />
+          <circle cx="32" cy="101" r="7" class="pin dim" />
+          <circle cx="32" cy="159" r="7" class="pin dim" />
+          <path d="M50 43H146" class="bar" />
+          <path d="M50 101H112" class="bar mid-score" />
+          <path d="M50 159H80" class="bar low" />
+          <path d="M156 43L165 52L182 32" class="check" />
+        </svg>
+        <!-- Stands upright like the owl: it undoes the plate's rotation, so it faces the viewer -->
+        <svg class="layer stand" viewBox="0 0 200 220">
+          <path d="M136 120L178 196" class="handle" />
+          <circle cx="96" cy="84" r="58" class="lens" />
+          <circle cx="96" cy="84" r="58" class="rim" />
+          <path d="M62 64A40 40 0 0 1 92 42" class="lens-glint" />
         </svg>
       </template>
 
@@ -168,9 +193,122 @@ const toppings =[[70, 92], [128, 116], [96, 142], [58, 118], [136, 84], [118, 16
   animation: bob 7s ease-in-out infinite;
 }
 
-/* Room above the calendar for the owl's head */
-.art:has(.owl) .plate {
+/* Room above the board for the owl's head or the magnifying glass */
+.art:has(.owl) .plate,
+.art:has(.stand) .plate {
   margin-top: 9%;
+}
+
+/* NeuroLens: every trace is two periods wide and slides left by one, so the loop is seamless */
+.scroll {
+  animation: scroll-eeg 4.5s linear infinite;
+}
+
+@keyframes scroll-eeg {
+  to {
+    transform: translateX(-200px);
+  }
+}
+
+.trace {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+.live {
+  stroke-width: 3;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+
+.rec {
+  fill: #ef4444;
+  animation: rec 1.4s ease-in-out infinite;
+}
+
+@keyframes rec {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Job Hunter */
+.card-row {
+  fill: color-mix(in srgb, var(--accent) 18%, var(--bg));
+  stroke: color-mix(in srgb, var(--accent) 65%, transparent);
+  stroke-width: 1.5;
+}
+
+.card-row.hot {
+  fill: color-mix(in srgb, var(--accent) 38%, var(--bg));
+  stroke: var(--accent);
+}
+
+.pin.dim {
+  opacity: 0.6;
+}
+
+.bar {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.bar.mid-score {
+  opacity: 0.75;
+}
+
+.bar.low {
+  opacity: 0.5;
+}
+
+.check {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.layer.stand {
+  inset: auto -4% 30% auto;
+  width: 42%;
+  height: auto;
+  aspect-ratio: 200 / 220;
+  transform: translateZ(40px) rotateZ(38deg) rotateX(-56deg);
+  transform-origin: 50% 100%;
+}
+
+:global(.card:hover) .layer.stand {
+  transform: translateZ(70px) rotateZ(38deg) rotateX(-56deg);
+}
+
+.lens {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.rim {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 12;
+}
+
+.handle {
+  stroke: #8a6242;
+  stroke-width: 20;
+  stroke-linecap: round;
+}
+
+.lens-glint {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.7;
 }
 
 .layer {
@@ -358,7 +496,9 @@ const toppings =[[70, 92], [128, 116], [96, 142], [58, 118], [136, 84], [118, 16
 
 @media (prefers-reduced-motion: reduce) {
   .plate,
-  .eyes {
+  .eyes,
+  .scroll,
+  .rec {
     animation: none;
   }
 
