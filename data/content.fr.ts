@@ -160,6 +160,40 @@ Projet final à remettre le 5 décembre (porte sur toutes les unités)`,
       ],
       results: ['Patients classés selon l’urgence', 'Alertes critiques en moins de 45 ms', 'Notes du médecin à imprimer ou télécharger', 'Évaluations bilingues EN/FR', 'Conçu seul, de bout en bout'],
     },
+    neurolens: {
+      blurb: 'Diffusion EEG en temps réel et décodeur d’interface cerveau-machine, en Python.',
+      highlights: [
+        'Diffuse l’EEG multicanal de FastAPI vers un tableau de bord en direct via WebSockets',
+        'Décodeur CSP + LDA testé sur une séance inédite : 93 % pour le meilleur volontaire',
+        '28 tests pytest, dont des filtres vérifiés avec des sinusoïdes connues',
+      ],
+      problem: 'Les signaux cérébraux sont bruités, rapides et faciles à mal interpréter. Je voulais apprendre la neurotechnologie en construisant moi-même tout le chemin, de l’EEG brut à une intention décodée, et publier des résultats honnêtes plutôt que le meilleur chiffre.',
+      flow: ['Appareil EEG ou enregistrement PhysioNet', 'Filtres en continu', 'FastAPI + WebSockets', 'Tableau de bord en direct', 'Décodeur CSP + LDA'],
+      decisions: [
+        { title: 'De vraies données, deux entrées', text: 'Lit l’EEG multicanal en direct via l’API BrainFlow, ou rejoue des enregistrements de recherche publics PhysioNet lus depuis des fichiers EDF avec MNE.' },
+        { title: 'Des filtres en temps réel', text: 'Un passe-haut à 1 Hz et un coupe-bande à 60 Hz tournent comme filtres à état, pour nettoyer chaque nouveau bloc sans retraiter le passé.' },
+        { title: 'Une évaluation honnête', text: 'Le décodeur s’entraîne sur deux séances et se teste sur une troisième jamais vue : 93 % pour le meilleur volontaire et 66 % en moyenne sur 10, publiés dans un tableau de résultats ouvert.' },
+        { title: 'Testé comme du code de production', text: 'pytest couvre les filtres (vérifiés avec des sinusoïdes connues), la diffusion, la relecture et le décodeur.' },
+      ],
+      results: ['Tableau de bord EEG en direct via WebSockets', '93 % pour le meilleur volontaire sur une séance inédite', 'Tableau de résultats ouvert sur 10 volontaires', '28 tests pytest'],
+    },
+    jobhunter: {
+      blurb: 'Outil Python en ligne de commande avec tableau de bord local pour trouver, noter et suivre des offres d’emploi.',
+      highlights: [
+        'Récupère les offres d’API d’emploi publiques, de flux RSS, de Guichet-Emplois et de pages carrières',
+        'Note chaque offre selon un profil de compétences et la suit dans SQLite',
+        'Génère des CV adaptés en fichiers Word ; 77 tests pytest',
+      ],
+      problem: 'Chercher un emploi, c’est vérifier une douzaine de sites chaque jour, lire des offres qui ne correspondaient jamais et perdre le fil de ses candidatures. J’ai créé Job Hunter pour faire la recherche et le tri, afin de consacrer mon temps aux candidatures qui comptent.',
+      flow: ['API et sites d’emploi', 'Filtres', 'Note selon les compétences', 'Suivi SQLite', 'Tableau de bord et CV adapté'],
+      decisions: [
+        { title: 'Plusieurs sources, une liste', text: 'Récupère les offres d’API et de flux RSS d’emplois à distance, de Guichet-Emplois et des API publiques d’Ashby, Lever et Greenhouse, puis filtre les titres et les lieux avec des règles par mot entier.' },
+        { title: 'Une note lisible', text: 'Chaque offre montre les compétences qui correspondent, celles qui manquent et les années d’expérience demandées, pour voir les écarts d’un coup d’œil.' },
+        { title: 'Relançable sans risque', text: 'Une nouvelle récupération met à jour les offres dans SQLite sans jamais toucher à mon statut ni à mes notes.' },
+        { title: 'Des faits, jamais inventés', text: 'Les CV adaptés viennent d’un seul profil maître : ils peuvent le réordonner et le reformuler, sans jamais ajouter une compétence ou un chiffre absent. Conçu avec Claude Code, guidé par un fichier de règles du projet.' },
+      ],
+      results: ['Un tableau de bord pour toutes les sources', 'Compétences correspondantes et manquantes par offre', 'Suivi des candidatures et des contacts', '77 tests pytest'],
+    },
     outlineowl: {
       blurb: 'Transforme les plans de cours en calendrier d’études synchronisé.',
       highlights: [

@@ -7,7 +7,7 @@ export const links = {
   email: 'salamiabdullah6@gmail.com',
 }
 
-export type ProjectArt = 'calendar' | 'pizza' | 'routes' | 'flight'
+export type ProjectArt = 'calendar' | 'pizza' | 'routes' | 'flight' | 'eeg' | 'jobs'
 
 export interface ProjectMeta {
   id: string
@@ -39,6 +39,22 @@ export const projectMeta: ProjectMeta[] = [
     live: 'https://robodoc-hhpp.vercel.app',
     shot: '/shots/robodoc.png',
     accent: '#38bdf8',
+  },
+  {
+    id: 'neurolens',
+    name: 'NeuroLens',
+    stack: ['Python', 'FastAPI', 'WebSockets', 'NumPy', 'SciPy', 'MNE', 'scikit-learn', 'pytest'],
+    repo: 'https://github.com/Hero-Sphinx/NeuroLens',
+    art: 'eeg',
+    accent: '#f472b6',
+  },
+  {
+    id: 'jobhunter',
+    name: 'Job Hunter',
+    stack: ['Python', 'SQLite', 'requests', 'BeautifulSoup', 'python-docx', 'pytest'],
+    repo: 'https://github.com/Hero-Sphinx/job-hunter',
+    art: 'jobs',
+    accent: '#4ade80',
   },
   {
     id: 'outlineowl',
@@ -240,6 +256,40 @@ Final project due December 5 (covers all units)`,
         { title: 'The hardest part', text: 'Getting Twilio alerts and Socket.io updates working together, and keeping the database in sync with the AI even when the AI wasn’t responding.' },
       ],
       results: ['Patients prioritised by urgency', 'Critical alerts in under 45 ms', 'Doctor’s notes patients can print or download', 'Bilingual EN/FR assessments', 'Built solo, end to end'],
+    },
+    neurolens: {
+      blurb: 'Real-time EEG streaming and a brain-computer interface decoder, in Python.',
+      highlights: [
+        'Streams multi-channel EEG from FastAPI to a live browser dashboard over WebSockets',
+        'CSP + LDA decoder tested on an unseen session: 93% for the best volunteer',
+        '28 pytest tests, including filters checked against known sine waves',
+      ],
+      problem: 'Brain signals are noisy, fast and easy to fool yourself with. I wanted to learn neurotechnology by building the whole path myself, from raw EEG to a decoded intention, and to report the results honestly instead of picking the best number.',
+      flow: ['EEG device or PhysioNet recording', 'Streaming filters', 'FastAPI + WebSockets', 'Live dashboard', 'CSP + LDA decoder'],
+      decisions: [
+        { title: 'Real data, two ways in', text: 'Reads live multi-channel EEG through the BrainFlow device API, or replays public PhysioNet research recordings parsed from EDF files with MNE.' },
+        { title: 'Filters that work in real time', text: 'A 1 Hz high-pass and 60 Hz notch run as stateful streaming filters, so each new chunk is cleaned without reprocessing the past.' },
+        { title: 'Honest evaluation', text: 'The decoder trains on two sessions and is tested on a third it has never seen: 93% for the best volunteer and 66% averaged over 10, all published in an open results table.' },
+        { title: 'Tested like production code', text: 'pytest covers the filters (checked against known sine waves), streaming, playback and the decoder.' },
+      ],
+      results: ['Live EEG dashboard over WebSockets', '93% best-volunteer accuracy on an unseen session', 'Open results table across 10 volunteers', '28 pytest tests'],
+    },
+    jobhunter: {
+      blurb: 'Python CLI and local dashboard that finds, scores and tracks job postings.',
+      highlights: [
+        'Pulls postings from public job APIs, RSS feeds, Job Bank and company boards',
+        'Scores each job against a skills profile and tracks it in SQLite',
+        'Generates tailored CVs as Word files; 77 pytest tests',
+      ],
+      problem: 'Job hunting means checking a dozen boards every day, reading postings that were never a fit and losing track of what you applied to. I built Job Hunter to do the searching and sorting, so my time goes into the applications that matter.',
+      flow: ['Job APIs and boards', 'Filters', 'Skills scoring', 'SQLite tracker', 'Dashboard and tailored CV'],
+      decisions: [
+        { title: 'Many sources, one list', text: 'Collects postings from remote-job APIs and RSS feeds, Job Bank and the Ashby, Lever and Greenhouse public posting APIs, then filters titles and locations with whole-word rules.' },
+        { title: 'A score you can read', text: 'Each job shows which of my skills it matches, which it is missing and how many years it asks for, so the gaps are clear at a glance.' },
+        { title: 'Safe to re-run', text: 'Fetching again updates postings in place in SQLite and never touches my status or notes.' },
+        { title: 'Facts in, never invented', text: 'Tailored CVs come from one master profile: they can reorder and reword it, but never add a skill or number that isn’t there. Built with Claude Code, guided by a project rule file.' },
+      ],
+      results: ['One dashboard for every source', 'Skill match and gaps for each posting', 'Application and contact tracking', '77 pytest tests'],
     },
     outlineowl: {
       blurb: 'Turns course outlines into a synced study calendar.',
