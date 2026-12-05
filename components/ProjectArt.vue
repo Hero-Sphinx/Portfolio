@@ -6,7 +6,9 @@ import type { ProjectArt } from '~/data/content'
 defineProps<{ kind: ProjectArt }>()
 
 const deadlines = new Set([2, 12, 22])
-const toppings = [[70, 92], [128, 116], [96, 142], [58, 118], [136, 84], [118, 160], [84, 58]]
+// A calm wave with one burst of activity in the middle
+const eegTrace = 'M14 100Q24 90 34 100T54 100L64 100L72 70L80 132L88 80L96 118L104 100Q114 90 124 100T144 100T164 100T184 100'
+const toppings =[[70, 92], [128, 116], [96, 142], [58, 118], [136, 84], [118, 160], [84, 58]]
 </script>
 
 <template>
@@ -92,6 +94,35 @@ const toppings = [[70, 92], [128, 116], [96, 142], [58, 118], [136, 84], [118, 1
           <circle r="6" class="mover">
             <animateMotion dur="7s" repeatCount="indefinite" path="M20 160C60 160 50 90 100 90S140 30 182 34" />
           </circle>
+        </svg>
+      </template>
+
+      <!-- NeuroLens: EEG channels on the grid, one live trace riding above them -->
+      <template v-else-if="kind === 'eeg'">
+        <svg class="layer mid" viewBox="0 0 200 200">
+          <path d="M14 50Q26 38 38 50T62 50T86 50T110 50T134 50T158 50T182 50" class="route dim" />
+          <path d="M14 150Q26 140 38 150T62 150T86 150T110 150T134 150T158 150T182 150" class="route dim" />
+        </svg>
+        <svg class="layer top" viewBox="0 0 200 200">
+          <path :d="eegTrace" class="route" />
+          <circle r="6" class="mover">
+            <animateMotion dur="5s" repeatCount="indefinite" :path="eegTrace" />
+          </circle>
+        </svg>
+      </template>
+
+      <!-- Job Hunter: three postings, each with a match-score bar; the best match is pinned -->
+      <template v-else-if="kind === 'jobs'">
+        <svg class="layer mid" viewBox="0 0 200 200">
+          <rect x="16" y="22" width="168" height="44" rx="8" class="tile hot" />
+          <rect x="16" y="78" width="168" height="44" rx="8" class="tile" />
+          <rect x="16" y="134" width="168" height="44" rx="8" class="tile" />
+        </svg>
+        <svg class="layer top" viewBox="0 0 200 200">
+          <path d="M30 44H160" class="route" />
+          <path d="M30 100H112" class="route dim" />
+          <path d="M30 156H76" class="route dim" />
+          <circle cx="172" cy="44" r="7" class="pin" />
         </svg>
       </template>
 
