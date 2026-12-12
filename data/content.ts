@@ -381,6 +381,7 @@ Final project due December 5 (covers all units)`,
     lead: 'From client websites to leading a team, plus support roles that taught me to debug under pressure.',
     roles: [
       { company: 'Yakoyo African Delicacy', title: 'Full-Stack Developer', dates: 'Aug 2024 – Present', text: 'Node.js and PostgreSQL backend with secure APIs for real-time orders, a mobile-first React UI and an admin order dashboard.' },
+      { company: 'Meridial AI', title: 'AI Trainer & Evaluator (Contract)', dates: 'Aug 2026 – Oct 2026', text: 'Evaluated a conversational AI agent against business rules and workflows, checked its JSON outputs for accurate input capture and flagged hallucinations.' },
       { company: 'Concentrix (Volkswagen & Audi Canada)', title: 'Technical Support Agent & Advisor', dates: 'May 2026 – Aug 2026', text: 'Diagnosed enterprise software issues, escalated recurring bugs and documented resolution workflows under strict SLAs.' },
       { company: 'Minerva Innovations (Lady Labyrinth)', title: 'Software Developer (Project Lead)', dates: 'Sept 2025 – Dec 2025', text: 'Led a team of 4: core architecture and backend logic, Agile roadmap in ZenHub, Definition of Done and CI/CD quality gates.' },
       { company: 'Alorica (Best Buy)', title: 'Technical Support Agent', dates: 'Sept 2023 – Feb 2024', text: 'Resolved 30+ support tickets a day with a 95% first-call resolution rate.' },
